@@ -1,0 +1,57 @@
+diff --git a/node_modules/react-native/React/CoreModules/React-CoreModules.podspec b/node_modules/react-native/React/CoreModules/React-CoreModules.podspec
+index 6049b7d..a212751 100644
+--- a/node_modules/react-native/React/CoreModules/React-CoreModules.podspec
++++ b/node_modules/react-native/React/CoreModules/React-CoreModules.podspec
+@@ -37,7 +37,7 @@ Pod::Spec.new do |s|
+   s.ios.exclude_files      = "PlatformStubs/**/*"
+   exclude_files            = ["RCTStatusBarManager.mm"]
+   s.macos.exclude_files    = exclude_files
+-  s.visionos.exclude_files = exclude_files
++  begin; s.visionos.exclude_files = exclude_files; rescue NoMethodError; end
+   s.tvos.exclude_files     = exclude_files
+ 
+   s.header_dir             = "CoreModules"
+diff --git a/node_modules/react-native/scripts/cocoapods/helpers.rb b/node_modules/react-native/scripts/cocoapods/helpers.rb
+index cdb1e14..035710b 100644
+--- a/node_modules/react-native/scripts/cocoapods/helpers.rb
++++ b/node_modules/react-native/scripts/cocoapods/helpers.rb
+@@ -85,7 +85,7 @@ module Helpers
+         end
+ 
+         def self.min_xcode_version_supported
+-            return '16.1'
++            return '15.0'
+         end
+ 
+         def self.folly_config
+diff --git a/node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec b/node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec
+index 326c6fa..bbd9d1d 100644
+--- a/node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec
++++ b/node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec
+@@ -34,7 +34,7 @@ Pod::Spec.new do |spec|
+   spec.license     = package['license']
+   spec.author      = "Facebook"
+   spec.source      = source
+-  spec.platforms   = { :osx => "10.13", :ios => "15.1", :visionos => "1.0", :tvos => "15.1" }
++  spec.platforms   = { :osx => "10.13", :ios => "15.1", :tvos => "15.1" }.tap { |h| h[:visionos] = "1.0" if spec.respond_to?(:visionos) }
+ 
+   spec.preserve_paths      = '**/*.*'
+   spec.source_files        = ''
+@@ -48,7 +48,7 @@ Pod::Spec.new do |spec|
+   spec.ios.vendored_frameworks = "destroot/Library/Frameworks/ios/hermes.framework"
+   spec.tvos.vendored_frameworks = "destroot/Library/Frameworks/tvos/hermes.framework"
+   spec.osx.vendored_frameworks = "destroot/Library/Frameworks/macosx/hermes.framework"
+-  spec.visionos.vendored_frameworks = "destroot/Library/Frameworks/xros/hermes.framework"
++  begin; spec.visionos.vendored_frameworks = "destroot/Library/Frameworks/xros/hermes.framework"; rescue NoMethodError; end
+ 
+   if HermesEngineSourceType::isPrebuilt(source_type) then
+ 
+@@ -57,7 +57,7 @@ Pod::Spec.new do |spec|
+       ss.source_files = "destroot/include/hermes/**/*.h"
+       ss.header_mappings_dir = "destroot/include"
+       ss.ios.vendored_frameworks = "destroot/Library/Frameworks/universal/hermes.xcframework"
+-      ss.visionos.vendored_frameworks = "destroot/Library/Frameworks/universal/hermes.xcframework"
++      begin; ss.visionos.vendored_frameworks = "destroot/Library/Frameworks/universal/hermes.xcframework"; rescue NoMethodError; end
+       ss.tvos.vendored_frameworks = "destroot/Library/Frameworks/universal/hermes.xcframework"
+       ss.osx.vendored_frameworks = "destroot/Library/Frameworks/macosx/hermes.framework"
+     end

@@ -1,0 +1,67 @@
+diff --git a/node_modules/expo-speech/android/src/main/java/expo/modules/speech/SpeechModule.kt b/node_modules/expo-speech/android/src/main/java/expo/modules/speech/SpeechModule.kt
+index 33b9587..e9c3d88 100644
+--- a/node_modules/expo-speech/android/src/main/java/expo/modules/speech/SpeechModule.kt
++++ b/node_modules/expo-speech/android/src/main/java/expo/modules/speech/SpeechModule.kt
+@@ -2,6 +2,7 @@ package expo.modules.speech
+ 
+ import android.os.Bundle
+ import android.speech.tts.TextToSpeech
++import android.speech.tts.TextToSpeech.Engine
+ import android.speech.tts.UtteranceProgressListener
+ import android.speech.tts.Voice
+ import expo.modules.kotlin.Promise
+@@ -123,10 +124,13 @@ class SpeechModule : Module() {
+         ?.let(textToSpeech::setVoice)
+     }
+ 
++    val params = Bundle()
++    params.putFloat(Engine.KEY_PARAM_VOLUME, (options.volume ?: 1f).coerceIn(0f, 1f))
++
+     textToSpeech.speak(
+       text,
+       TextToSpeech.QUEUE_ADD,
+-      null,
++      params,
+       id
+     )
+   }
+diff --git a/node_modules/expo-speech/android/src/main/java/expo/modules/speech/SpeechOptions.kt b/node_modules/expo-speech/android/src/main/java/expo/modules/speech/SpeechOptions.kt
+index b86a623..5609ed9 100644
+--- a/node_modules/expo-speech/android/src/main/java/expo/modules/speech/SpeechOptions.kt
++++ b/node_modules/expo-speech/android/src/main/java/expo/modules/speech/SpeechOptions.kt
+@@ -7,5 +7,6 @@ data class SpeechOptions(
+   @Field val language: String?,
+   @Field val pitch: Float?,
+   @Field val rate: Float?,
+-  @Field val voice: String?
++  @Field val voice: String?,
++  @Field val volume: Float?
+ ) : Record
+diff --git a/node_modules/expo-speech/ios/SpeechModule.swift b/node_modules/expo-speech/ios/SpeechModule.swift
+index 485d5d3..2bb681d 100644
+--- a/node_modules/expo-speech/ios/SpeechModule.swift
++++ b/node_modules/expo-speech/ios/SpeechModule.swift
+@@ -49,6 +49,10 @@ public final class SpeechModule: Module, SpeechResultHadler {
+         utterance.rate = Float(rate) * AVSpeechUtteranceDefaultSpeechRate
+       }
+ 
++      if let volume = options.volume {
++        utterance.volume = Float(max(0, min(1, volume)))
++      }
++
+       if let useApplicationAudioSession = options.useApplicationAudioSession {
+         synthesizer.usesApplicationAudioSession = useApplicationAudioSession
+       }
+diff --git a/node_modules/expo-speech/ios/SpeechOptions.swift b/node_modules/expo-speech/ios/SpeechOptions.swift
+index a072cb8..1535044 100644
+--- a/node_modules/expo-speech/ios/SpeechOptions.swift
++++ b/node_modules/expo-speech/ios/SpeechOptions.swift
+@@ -11,6 +11,8 @@ struct SpeechOptions: Record {
+   var voice: String?
+   @Field
+   var useApplicationAudioSession: Bool?
++  @Field
++  var volume: Double?
+ }
+ 
+ struct VoiceInfo: Record {
